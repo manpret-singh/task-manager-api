@@ -1,5 +1,5 @@
-from app.exceptions import TaskNotFoundError
 from app.models import Task, TaskStatus
+from app.exceptions import InvalidTaskError, TaskNotFoundError
 
 
 class TaskManager:
@@ -33,3 +33,27 @@ class TaskManager:
     def delete_task(self, task_id: int) -> None:
         if self._tasks.pop(task_id, None) is None:
             raise TaskNotFoundError(f"Task with ID {task_id} not found.")
+
+    def update_task(
+        self,
+        task_id: int,
+        title: str | None = None,
+        description: str | None = None,
+        status: TaskStatus | None = None,
+    ) -> Task:
+        task = self.get_task(task_id)
+
+        if title is not None:
+            cleaned_title = title.strip()
+            if not cleaned_title:
+                raise InvalidTaskError("Task title cannot be empty.")
+            task.title = cleaned_title
+
+        if description is not None:
+            task.description = description
+
+        if status is not None:
+            task.status = status
+
+        return task
+
